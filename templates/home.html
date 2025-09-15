@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - Matching App</title>
+    <style>
+        /* General page styling */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f6fa;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header bar */
+        header {
+            background: #2c3e50;
+            color: #fff;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        header button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+        header button:hover {
+            background: #219150;
+        }
+
+        /* Center container */
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        /* Form card */
+        .form-card {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+
+        .form-card h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        /* Input fields */
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+            color: #333;
+        }
+        input[type="number"], input[type="file"] {
+            padding: 8px;
+            width: 100%;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            outline: none;
+            box-sizing: border-box;
+        }
+        input:focus {
+            border-color: #007BFF;
+        }
+
+        /* Submit button */
+        button.submit {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background: #007BFF;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button.submit:hover {
+            background: #0056b3;
+        }
+        .result-card {
+            margin-top: 30px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+            max-width: 90px;
+        }
+        th {
+            background: #f1f1f1;
+        }
+
+        /* Group headers (row 1) */
+        .custom-table th[colspan] {
+            font-size: 15px;
+            font-weight: bold;
+            color: #000;
+            text-align: center;
+        }
+
+        /* First colspan (Invoice Data) */
+        .custom-table tr:nth-child(1) th[colspan]:first-of-type {
+            background-color: #d0e7ff;  /* Light blue */
+        }
+
+        /* Last colspan (GRN Data) */
+        .custom-table tr:nth-child(1) th[colspan]:last-of-type {
+            background-color: #d9ead3;  /* Light green */
+        }
+
+
+    </style>
+</head>
+<body>
+<header>
+    <h1>Matching Tool</h1>
+    <button onclick="alert('Upload Data functionality coming soon!')">Upload Data</button>
+</header>
+
+<div class="container">
+    <div class="form-card">
+        <h2>Provide Inputs</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label>Semantic Weight:</label>
+            <input type="number" id="semantic" name="semantic_weight" value="50" min="0" max="100" required>
+
+            <label>Fuzzy Weight:</label>
+            <input type="number" id="fuzzy" name="fuzzy_weight" value="50" min="0" max="100" readonly>
+
+            <label>Threshold:</label>
+            <input type="number" name="threshold" value="60" min="0" max="100" required>
+
+            <label>Upload PDF:</label>
+            <input type="file" name="pdf_file" accept="application/pdf" required>
+
+            <button type="submit" class="submit">Submit</button>
+        </form>
+
+        <!-- Button to view last saved result -->
+        <form method="get">
+            <button type="submit" name="previous" value="1" class="submit secondary">
+                View Previous Result
+            </button>
+        </form>
+    </div>
+</div>
+
+{% if df1_html %}
+<div class="result-card">
+    <h2>Processed Data</h2>
+    <div class="table-wrapper">
+        {{ df1_html|safe }}
+    </div>
+</div>
+{% endif %}
+
+
+<script>
+    const semanticInput = document.getElementById("semantic");
+    const fuzzyInput = document.getElementById("fuzzy");
+
+    if (semanticInput && fuzzyInput) {
+        semanticInput.addEventListener("input", () => {
+            let val = parseInt(semanticInput.value);
+            if (isNaN(val) || val < 0) val = 0;
+            if (val > 100) val = 100;
+            fuzzyInput.value = 100 - val;
+        });
+    }
+</script>
+</body>
+</html>
